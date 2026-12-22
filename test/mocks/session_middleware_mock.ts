@@ -15,7 +15,7 @@ import { REGISTERED_EMAIL_ADDRESS, COMPANY_NUMBER, RETURN_URL, COMPANY_PROFILE }
 const mockCreateSessionMiddleware = createSessionMiddleware as jest.Mock;
 const mockCreateEnsureSessionCookieSetMiddleware = createEnsureSessionCookieSetMiddleware as jest.Mock;
 const mockSessionMiddleware = jest.fn();
-const mockEnsureSessionCookieSetMiddleware = jest.fn();
+export const mockEnsureSessionCookieSetMiddleware = jest.fn();
 
 export const session = new Session();
 const NUMBER = "1234567";

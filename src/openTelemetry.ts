@@ -6,6 +6,7 @@ import { PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
 import openTelemetryConfig from "./open-telemetry/openTelemetry.config";
 import { ALLOW_ALL_BAGGAGE_KEYS, BaggageSpanProcessor } from "@opentelemetry/baggage-span-processor";
 import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-node";
+import { expressSpanNameHook } from "./open-telemetry/expressSpanNameHook";
 
 let openTelemetry: NodeSDK;
 
@@ -23,7 +24,11 @@ function setupOpenTelemetry(): NodeSDK {
                 headers: {},
             }),
         }),
-        instrumentations: [getNodeAutoInstrumentations()],
+        instrumentations: [
+            getNodeAutoInstrumentations({
+                "@opentelemetry/instrumentation-express": { spanNameHook: expressSpanNameHook },
+            }),
+        ],
     });
 }
 

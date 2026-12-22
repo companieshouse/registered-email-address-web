@@ -1,4 +1,9 @@
-jest.mock("../../src/middleware/csrf_middleware");
+// Only mock the middleware factory; keep the real csrfErrorHandler so that unmatched
+// routes and errors flow through the application as they do in production
+jest.mock("../../src/middleware/csrf_middleware", () => ({
+    ...jest.requireActual("../../src/middleware/csrf_middleware"),
+    createCsrfProtectionMiddleware: jest.fn(),
+}));
 
 import { NextFunction } from "express";
 import { createCsrfProtectionMiddleware } from "../../src/middleware/csrf_middleware";

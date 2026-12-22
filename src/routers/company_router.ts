@@ -28,7 +28,7 @@ company_router.get(NUMBER_URL, (req: Request, res: Response, next: NextFunction)
 
 // GET: /registered-email-address/company/confirm
 company_router.get(CONFIRM_URL, async (req: Request, res: Response, next: NextFunction) => {
-    new ConfirmCompanyHandler().get(req, res).then(viewData => {
+    await new ConfirmCompanyHandler().get(req, res).then(viewData => {
         res.render(`${routeViews}` + CONFIRM_URL, viewData);
     });
 });

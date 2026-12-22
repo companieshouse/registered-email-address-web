@@ -1,16 +1,14 @@
 // Generic handler is the base handler that is extended by all other handlers
 // It contains methods that are common to multiple route handlers
-import { BaseHttpController } from "inversify-express-utils";
 import "reflect-metadata";
 import error_manifest from "../../utils/error/error_manifest";
 import { FEEDBACK_LINK, SESSION_COUNTDOWN, SESSION_TIMEOUT } from "../../config";
 
-export abstract class GenericHandler extends BaseHttpController {
+export abstract class GenericHandler {
     viewData: any;
     errorManifest: any;
 
     constructor() {
-        super();
         this.viewData = {};
         this.viewData.eventType = "event";
         this.viewData.signoutBanner = true;

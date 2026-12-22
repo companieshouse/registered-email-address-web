@@ -5,7 +5,7 @@ import path from "path";
 import { logger } from "./utils/common/logger";
 import router_dispatch from "./router_dispatch";
 import cookieParser from "cookie-parser";
-import { pageNotFound } from "./utils/error/error";
+import { pageNotFound, serverErrorHandler } from "./utils/error/error";
 import { createEnsureSessionCookieSetMiddleware, createSessionMiddleware } from "./middleware/session_middleware";
 import { SessionStore } from "@companieshouse/node-session-handler";
 import Redis from "ioredis";
@@ -68,11 +68,10 @@ app.enable("trust proxy");
 // parse body into req.body
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-
-// Unhandled errors
-app.use((err: any, req: Request, res: Response, next: NextFunction) => {
-    logger.error(`${err.name} - appError: ${err.message} - ${err.stack}`);
-    res.render("partials/error_500");
+// Express 5 leaves req.body undefined when there is no body; Express 4 set it to {}
+app.use(function normaliseRequestBody(req: Request, res: Response, next: NextFunction) {
+    req.body ??= {};
+    next();
 });
 
 // Unhandled exceptions
@@ -94,7 +93,7 @@ app.use(sessionMiddleware);
 
 // Scope to the application routes rather than all routes to not put on
 // healthcheck route since could cause application to become unhealthy
-app.use(`${HOME_URL}*`, ensureSessionCookiePresentMiddleware);
+app.use(HOME_URL, ensureSessionCookiePresentMiddleware);
 
 app.use(csrfProtectionMiddleware);
 
@@ -104,5 +103,8 @@ router_dispatch(app);
 app.use(csrfErrorHandler);
 
 app.use(pageNotFound);
+
+// Unhandled errors, including rejected promises from async route handlers
+app.use(serverErrorHandler);
 
 export default app;
